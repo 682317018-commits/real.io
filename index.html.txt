@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test webname</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: radial-gradient(circle at center, #1c1f24 0%, #0b0e11 100%);
+            --card: #151a21;
+            --primary: #7289da;
+            --accent: #00d2ff;
+            --admin-gold: #ffcc00;
+            --text: #ffffff;
+            --danger: #ff4b2b;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+        }
+
+        body { 
+            font-family: 'Kanit', sans-serif;
+            background: var(--bg); 
+            background-attachment: fixed;
+            color: var(--text); 
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- Announcement Bar --- */
+        .announcement-bar {
+            background: #1e2329;
+            color: var(--accent);
+            padding: 5px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #333;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .marquee-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 20s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        /* --- Navbar --- */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; background: rgba(17, 17, 17, 0.95); border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 1000; }
+        .nav-left-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+        .nav-logo { height: 40px; width: auto; object-fit: contain; }
+        .nav-brand-name { font-size: 20px; font-weight: bold; color: var(--primary); }
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        
+        .admin-btn { background: var(--admin-gold); color: black; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; display: none; }
+        .credit-box { background: #1e2329; border: 1px solid var(--accent); padding: 5px 15px; border-radius: 20px; color: var(--accent); font-weight: bold; }
+        .btn-logout { background: var(--danger); color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; }
+        .btn-settings { background: #444; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; }
+        
+        .btn-contact { background: #25d366; color: white; text-decoration: none; padding: 6px 12px; border-radius: 5px; font-size: 14px; font-weight: bold; }
+        .btn-topup { background: var(--success); color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-withdraw { background: #f39c12; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-nav-shop { background: #34495e; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        /* --- Banner Slider --- */
+        .banner-container { width: 100%; height: 350px; position: relative; overflow: hidden; margin-bottom: 30px; border-radius: 15px; background: #222; }
+        .banner-slide { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .banner-slide.active-slide { display: block; animation: fadeIn 0.8s ease; }
+
+        /* --- Sections --- */
+        .page-section { display: none; min-height: 80vh; padding: 40px 5%; animation: fadeIn 0.4s ease; }
+        .active { display: block !important; }
+
+        /* --- UI Components --- */
+        .auth-card { background: var(--card); padding: 40px; border-radius: 15px; width: 100%; max-width: 380px; margin: 50px auto; text-align: center; border: 1px solid #222; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; background: #2b3139; border: 1px solid #444; border-radius: 8px; color: white; box-sizing: border-box; font-family: 'Kanit'; }
+        .btn-submit { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .btn-submit:hover { opacity: 0.8; }
+        
+        /* --- Shop Grid --- */
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        .item-card { background: var(--card); border-radius: 12px; border: 1px solid #333; overflow: hidden; display: flex; flex-direction: column; transition: 0.3s; }
+        .item-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .item-img-box { width: 100%; height: 180px; background: #222; }
+        .item-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .item-info { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .item-name { font-size: 17px; font-weight: 600; }
+        .item-price { color: var(--accent); font-size: 20px; font-weight: bold; margin: 10px 0; }
+
+        /* --- Admin Panel --- */
+        .admin-panel-box { background: #1a1a1a; border: 1px solid var(--admin-gold); padding: 20px; border-radius: 10px; margin-top: 20px; overflow-x: auto; }
+        .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 15px; background: #333; border: 1px solid #444; color: #fff; cursor: pointer; border-radius: 5px; font-size: 14px; }
+        .active-tab { background: var(--admin-gold) !important; color: black !important; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; min-width: 800px; }
+        th { background: #222; color: var(--admin-gold); padding: 12px; text-align: left; border-bottom: 2px solid var(--admin-gold); }
+        td { padding: 12px; border-bottom: 1px solid #333; font-size: 14px; }
+
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .badge-pending { background: var(--warning); color: #000; }
+        .badge-success { background: var(--success); color: #fff; }
+        
+        /* Modals */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); }
+        .modal-content { margin: auto; display: block; max-width: 90%; max-height: 80%; border-radius: 10px; margin-top: 50px; }
+        
+        /* UI Modal Base */
+        .ui-modal { display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; }
+        .ui-modal-card { background: var(--card); padding: 30px; border-radius: 15px; width: 100%; max-width: 400px; border: 1px solid var(--primary); }
+
+        .notify-badge { background: var(--danger); color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px; margin-left: 5px; display: none; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .qr-display { max-width: 250px; margin: 15px auto; display: block; border-radius: 10px; }
+        .slip-preview { max-width: 100%; margin-top: 10px; border-radius: 5px; display: none; }
+
+        .role-select { background: #222; color: #fff; border: 1px solid #444; padding: 4px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- Modal: View Slip -->
+    <div id="slipModal" class="modal">
+        <span style="position:absolute; top:20px; right:35px; color:#fff; font-size:40px; cursor:pointer;" onclick="document.getElementById('slipModal').style.display='none'">&times;</span>
+        <img class="modal-content" id="imgModal">
+    </div>
+
+    <!-- Modal: Confirm Normal Purchase -->
+    <div id="confirmBuyModal" class="ui-modal">
+        <div class="ui-modal-card">
+            <h3 style="color: var(--accent); margin-top: 0;">ยืนยันการสั่งซื้อ</h3>
+            <p id="confirm-p-details" style="font-size: 15px; color: #ccc; margin-bottom: 20px;"></p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-submit" id="final-confirm-buy" style="background: var(--success);">ยืนยัน</button>
+                <button class="btn-submit" onclick="document.getElementById('confirmBuyModal').style.display='none'" style="background: #444;">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Manual Input Purchase -->
+    <div id="manualBuyModal" class="ui-modal">
+        <div class="ui-modal-card">
+            <h3 id="buy-confirm-title" style="color: var(--accent); margin-top: 0;">กรอกข้อมูลการสั่งซื้อ</h3>
+            <p id="manual-p-name" style="font-size: 14px; color: #ccc;"></p>
+            <div id="manual-inputs">
+                <input type="text" id="manual-user-input" placeholder="ชื่อตัวละคร / ไอดี">
+                <input type="text" id="manual-pass-input" placeholder="รหัสผ่าน / ข้อมูลเพิ่มเติม">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-submit" id="confirm-manual-buy" style="background: var(--success);">ยืนยันสั่งซื้อ</button>
+                <button class="btn-submit" onclick="closeManualModal()" style="background: #444;">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Change Password -->
+    <div id="passwordModal" class="ui-modal">
+        <div class="ui-modal-card">
+            <h3 style="color: var(--primary); margin-top: 0;">เปลี่ยนรหัสผ่าน</h3>
+            <input type="password" id="pw-old" placeholder="รหัสผ่านเดิม">
+            <input type="password" id="pw-new" placeholder="รหัสผ่านใหม่ (6 ตัวขึ้นไป)">
+            <input type="password" id="pw-confirm" placeholder="ยืนยันรหัสผ่านใหม่">
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-submit" id="do-change-password" style="background: var(--primary);">บันทึก</button>
+                <button class="btn-submit" onclick="document.getElementById('passwordModal').style.display='none'" style="background: #444;">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcement Bar -->
+    <div class="announcement-bar">
+        <div id="display-announcement" class="marquee-text">ยินดีต้อนรับสู่ Webname Store!</div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="javascript:void(0)" class="nav-left-brand" onclick="routeTo('page-shop')">
+            <img id="display-logo" class="nav-logo" src="" alt="Logo">
+            <div id="display-web-name" class="nav-brand-name">Webname STORE</div>
+        </a>
+        <div id="nav-info" class="nav-right" style="display: none;">
+            <button class="btn-nav-shop" onclick="routeTo('page-shop')">🛒 หน้าหลักร้านค้า</button>
+            <a id="nav-contact-link" href="#" target="_blank" class="btn-contact">📞 ติดต่อแอดมิน</a>
+            <button class="btn-topup" onclick="routeTo('page-topup')">💰 เติมเงิน</button>
+            <button class="btn-withdraw" onclick="routeTo('page-withdraw')">💸 ถอนเงิน</button>
+            <button id="admin-control-btn" class="admin-btn" onclick="openAdminPage()">⚙️ จัดการเว็บ <span id="admin-notify" class="notify-badge">0</span></button>
+            <button class="tab-btn" onclick="routeTo('page-history')">📜 ประวัติ</button>
+            <div class="credit-box">฿ <span id="display-credit">0</span></div>
+            <button class="btn-settings" onclick="document.getElementById('passwordModal').style.display='flex'" title="เปลี่ยนรหัสผ่าน">⚙️</button>
+            <button class="btn-logout" id="logout-btn" title="ออกจากระบบ">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section id="page-login" class="page-section active">
+        <div class="auth-card">
+            <h2 style="color: var(--accent);">เข้าสู่ระบบ</h2>
+            <input type="text" id="login-username" placeholder="Username">
+            <input type="password" id="login-pass" placeholder="Password">
+            <button class="btn-submit" id="do-login" style="background: var(--accent); color: black;">เข้าสู่ระบบ</button>
+            <span onclick="routeTo('page-register')" style="cursor:pointer; display:block; margin-top:15px; font-size: 14px; color: #888;">สมัครสมาชิกใหม่</span>
+        </div>
+    </section>
+
+    <!-- Register Section -->
+    <section id="page-register" class="page-section">
+        <div class="auth-card">
+            <h2>สมัครสมาชิก</h2>
+            <input type="text" id="reg-username" placeholder="Username">
+            <input type="password" id="reg-pass" placeholder="รหัสผ่าน (6 ตัวขึ้นไป)">
+            <input type="password" id="reg-confirm" placeholder="ยืนยันรหัสผ่าน">
+            <button class="btn-submit" id="do-register">ยืนยันสมัคร</button>
+            <span onclick="routeTo('page-login')" style="cursor:pointer; display:block; margin-top:15px; font-size: 14px; color: #888;">มีบัญชีแล้ว? เข้าสู่ระบบ</span>
+        </div>
+    </section>
+
+    <!-- Withdraw Section -->
+    <section id="page-withdraw" class="page-section">
+        <div class="auth-card" style="max-width: 500px;">
+            <h2 style="color: #f39c12;">ระบบถอนเงิน</h2>
+            <select id="withdraw-bank">
+                <option value="">-- เลือกธนาคาร --</option>
+                <option value="ธนาคารกสิกรไทย">ธนาคารกสิกรไทย (K-Bank)</option>
+                <option value="ธนาคารไทยพาณิชย์">ธนาคารไทยพาณิชย์ (SCB)</option>
+                <option value="ธนาคารกรุงเทพ">ธนาคารกรุงเทพ (BBL)</option>
+                <option value="ธนาคารกรุงไทย">ธนาคารกรุงไทย (KTB)</option>
+                <option value="ธนาคารกรุงศรีอยุธยา">ธนาคารกรุงศรีอยุธยา (BAY)</option>
+                <option value="ธนาคารทหารไทยธนชาต">ธนาคารทหารไทยธนชาต (ttb)</option>
+                <option value="ธนาคารออมสิน">ธนาคารออมสิน (GSB)</option>
+                <option value="ทรูมันนี่ วอลเล็ท">ทรูมันนี่ วอลเล็ท (TrueMoney)</option>
+                <option value="พร้อมเพย์">พร้อมเพย์ (PromptPay)</option>
+            </select>
+            <input type="number" id="withdraw-amount" placeholder="จำนวนเงินที่ต้องการถอน">
+            <input type="text" id="withdraw-acc-num" placeholder="เลขบัญชี / เบอร์โทรศัพท์">
+            <button class="btn-submit" id="do-withdraw" style="background: #f39c12;">ส่งคำขอถอนเงิน</button>
+            <button class="btn-submit" style="background:#444;" onclick="routeTo('page-shop')">ยกเลิก</button>
+        </div>
+    </section>
+
+    <!-- Topup Section -->
+    <section id="page-topup" class="page-section">
+        <div class="auth-card" style="max-width: 500px;">
+            <h2>เติมเงินเข้าระบบ</h2>
+            <div style="background: #1e2329; padding: 15px; border-radius: 10px; border: 1px solid var(--admin-gold); margin-bottom: 20px;">
+                <h4 style="margin: 0 0 10px 0; color: var(--admin-gold);">🎁 แลก Code เติมเงิน</h4>
+                <input type="text" id="input-gift-code" placeholder="ใส่รหัส Code ที่นี่...">
+                <button class="btn-submit" style="background: var(--admin-gold); color: black;" onclick="redeemCode()">แลกรับเครดิต</button>
+            </div>
+            <div id="topup-selection" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div style="background:#222; padding:15px; border-radius:10px; cursor:pointer; text-align:center; border:1px solid #444;" onclick="selectTopup('promptpay')">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c5/PromptPay-logo.png" width="80"><br>พร้อมเพย์
+                </div>
+                <div style="background:#222; padding:15px; border-radius:10px; cursor:pointer; text-align:center; border:1px solid #444;" onclick="selectTopup('truemoney')">
+                    <img src="https://play-lh.googleusercontent.com/6I2IYbIg4rhGUgs0UxP_5q6wmJmlBjBrlQ9f0_FAN94yOzwmrtEteifCdPPd1-chY_NX" width="50"><br>วอลเล็ท
+                </div>
+            </div>
+            <div id="topup-form" style="display:none; margin-top:20px;">
+                <div id="pp-detail" style="display:none;">
+                    <img id="admin-qr-img" src="" class="qr-display">
+                    <p>สแกน QR เพื่อโอนเงิน</p>
+                </div>
+                <div id="tm-detail" style="display:none; background:#2b3139; padding:15px; border-radius:10px; margin-bottom:15px;">
+                    <p>เบอร์รับเงิน: <b id="admin-tm-phone" style="color:var(--accent);">-</b></p>
+                    <p>ชื่อบัญชี: <b id="admin-tm-name">-</b></p>
+                </div>
+                <input type="number" id="topup-amount" placeholder="จำนวนเงินที่โอนจริง">
+                <input type="file" id="topup-slip" accept="image/*" onchange="previewSlip(this)">
+                <img id="slip-img-preview" class="slip-preview">
+                <button class="btn-submit" id="submit-topup" style="background:var(--success)">ยืนยันแจ้งโอน</button>
+                <button class="btn-submit" style="background:#444;" onclick="routeTo('page-shop')">กลับ</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop Section -->
+    <section id="page-shop" class="page-section">
+        <div class="banner-container">
+            <img id="b-img-1" src="" class="banner-slide active-slide">
+            <img id="b-img-2" src="" class="banner-slide">
+            <img id="b-img-3" src="" class="banner-slide">
+            <img id="b-img-4" src="" class="banner-slide">
+        </div>
+        <h1>สินค้าทั้งหมด</h1>
+        <div class="shop-grid" id="shop-container"></div>
+    </section>
+
+    <!-- User History Section -->
+    <section id="page-history" class="page-section">
+        <h1>📜 ประวัติการสั่งซื้อ</h1>
+        <div class="admin-panel-box">
+            <table>
+                <thead><tr><th>สินค้า</th><th>ราคา</th><th>สถานะ</th><th>ข้อมูลที่ได้รับ</th><th>วันที่</th></tr></thead>
+                <tbody id="history-table"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard Section -->
+    <section id="page-admin" class="page-section">
+        <h1 style="color: var(--admin-gold);">Admin Dashboard</h1>
+        <div class="admin-tabs">
+            <button class="tab-btn active-tab" onclick="switchTab('users')">จัดการสมาชิก</button>
+            <button class="tab-btn" onclick="switchTab('products')">จัดการสินค้า</button>
+            <button class="tab-btn" onclick="switchTab('requests')">รายการโอน/ถอน <span id="req-notify" class="notify-badge">0</span></button>
+            <button class="tab-btn" onclick="switchTab('orders')">รายการส่งงาน</button>
+            <button class="tab-btn" onclick="switchTab('codes')">จัดการ Code</button>
+            <button class="tab-btn" onclick="switchTab('settings')">ตั้งค่าเว็บไซต์</button>
+        </div>
+
+        <div id="tab-users" class="admin-panel-box">
+            <table>
+                <thead><tr><th>Username</th><th>Password</th><th>บทบาท</th><th>เครดิต</th><th>จัดการ</th></tr></thead>
+                <tbody id="user-table"></tbody>
+            </table>
+        </div>
+
+        <div id="tab-products" class="admin-panel-box" style="display:none;">
+            <h3>เพิ่มสินค้าใหม่</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <input type="text" id="p-name" placeholder="ชื่อสินค้า">
+                <input type="number" id="p-price" placeholder="ราคา">
+                <input type="text" id="p-img" placeholder="ลิงก์รูปภาพ">
+                <select id="p-type" onchange="document.getElementById('stock-area').style.display = this.value==='auto'?'block':'none'">
+                    <option value="auto">ระบบขายรหัส Auto</option>
+                    <option value="manual">ระบบแอดมินส่งงาน Manual</option>
+                </select>
+            </div>
+            <div id="stock-area"><textarea id="p-stock" placeholder="ใส่รหัส (1 บรรทัด = 1 รหัส)"></textarea></div>
+            <button class="btn-submit" style="background:var(--success)" onclick="addProduct()">เพิ่มสินค้า</button>
+            <hr>
+            <table>
+                <thead><tr><th>ชื่อ</th><th>ราคา</th><th>สต็อก</th><th>จัดการ</th></tr></thead>
+                <tbody id="admin-p-table"></tbody>
+            </table>
+        </div>
+
+        <div id="tab-requests" class="admin-panel-box" style="display:none;">
+            <table>
+                <thead><tr><th>ประเภท</th><th>ลูกค้า</th><th>ยอดเงิน</th><th>ข้อมูล</th><th>จัดการ</th></tr></thead>
+                <tbody id="admin-request-table"></tbody>
+            </table>
+        </div>
+
+        <div id="tab-orders" class="admin-panel-box" style="display:none;">
+            <table>
+                <thead><tr><th>ID</th><th>สินค้า</th><th>ข้อมูลลูกค้า</th><th>วันที่</th><th>จัดการ</th></tr></thead>
+                <tbody id="admin-order-table"></tbody>
+            </table>
+        </div>
+
+        <div id="tab-codes" class="admin-panel-box" style="display:none;">
+            <h3>สร้าง Gift Code</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+                <input type="text" id="new-code-name" placeholder="ชื่อโค้ด">
+                <input type="number" id="new-code-credit" placeholder="เงินที่จะได้รับ">
+                <input type="number" id="new-code-limit" placeholder="จำนวนที่ใช้ได้">
+            </div>
+            <button class="btn-submit" style="background:var(--success)" onclick="createGiftCode()">สร้างโค้ด</button>
+            <hr>
+            <table>
+                <thead><tr><th>Code</th><th>เครดิต</th><th>คงเหลือ</th><th>จัดการ</th></tr></thead>
+                <tbody id="admin-code-table"></tbody>
+            </table>
+        </div>
+
+        <div id="tab-settings" class="admin-panel-box" style="display:none;">
+            <h3>ปรับแต่งหน้าเว็บ</h3>
+            <label>ข้อความประกาศ:</label>
+            <textarea id="set-announcement"></textarea>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label>ชื่อร้าน:</label>
+                    <input type="text" id="set-web-name">
+                </div>
+                <div>
+                    <label>สีชื่อร้าน (Hex Code เช่น #ff0000):</label>
+                    <input type="text" id="set-web-color" placeholder="#7289da">
+                </div>
+            </div>
+            <label>Logo URL:</label>
+            <input type="text" id="set-logo-url">
+            <label>ลิงก์ติดต่อแอดมิน:</label>
+            <input type="text" id="set-contact-url">
+            <hr>
+            <label>Banner 1-4 (ใส่ลิงก์รูป):</label>
+            <input type="text" id="set-b1" placeholder="Banner 1"><input type="text" id="set-b2" placeholder="Banner 2">
+            <input type="text" id="set-b3" placeholder="Banner 3"><input type="text" id="set-b4" placeholder="Banner 4">
+            <hr>
+            <label>QR PromptPay URL:</label>
+            <input type="text" id="set-qr-url">
+            <label>Wallet เบอร์ / ชื่อ:</label>
+            <input type="text" id="set-tm-phone" placeholder="เบอร์"><input type="text" id="set-tm-name" placeholder="ชื่อ">
+            <button class="btn-submit" style="background:var(--success)" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+        </div>
+    </section>
+
+    <!-- Main Logic Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, getDocs, where, serverTimestamp, deleteDoc, onSnapshot, orderBy, addDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyC5HWgNuzuK7nZRWP01hDaxcLfy2GWjt18",
+            authDomain: "bestwev-af0c6.firebaseapp.com",
+            projectId: "bestwev-af0c6",
+            appId: "1:114869261413:web:c2f7b34e75a03d7902a28c"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentSlide = 0;
+        let bannerTimer = null;
+        let currentUserData = null; // Store current user profile for role checks
+
+        // Routing System
+        window.routeTo = (id) => {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+            if(id === 'page-shop') { startBanner(); loadShop(); }
+            if(id === 'page-history') loadHistory();
+        };
+
+        function startBanner() {
+            const slides = document.querySelectorAll('.banner-slide');
+            if(slides.length === 0) return;
+            if(bannerTimer) clearInterval(bannerTimer);
+            bannerTimer = setInterval(() => {
+                slides[currentSlide].classList.remove('active-slide');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active-slide');
+            }, 4000);
+        }
+
+        // Global State Listener
+        onAuthStateChanged(auth, async (user) => {
+            loadWebSettings();
+            if (user) {
+                onSnapshot(doc(db, "users", user.uid), (snap) => {
+                    if (snap.exists()) {
+                        const uData = snap.data();
+                        currentUserData = uData; // Save globally
+                        document.getElementById('nav-info').style.display = 'flex';
+                        document.getElementById('display-credit').innerText = uData.credit;
+                        
+                        // Show Admin Button for any admin role
+                        document.getElementById('admin-control-btn').style.display = uData.role === 'admin' ? 'block' : 'none';
+                        
+                        if(uData.role === 'admin') { listenToRequests(); loadAdminOrders(); }
+                        if(document.getElementById('page-login').classList.contains('active')) routeTo('page-shop');
+                    }
+                });
+            } else {
+                currentUserData = null;
+                document.getElementById('nav-info').style.display = 'none';
+                routeTo('page-login');
+            }
+        });
+
+        // --- Auth Functions ---
+        document.getElementById('do-login').addEventListener('click', async () => {
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-pass').value;
+            try { await signInWithEmailAndPassword(auth, user + "@internal.com", pass); } catch (e) { alert("ล็อกอินไม่สำเร็จ ตรวจสอบ Username หรือ Password"); }
+        });
+
+        document.getElementById('do-register').addEventListener('click', async () => {
+            const user = document.getElementById('reg-username').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            if(pass.length < 6) return alert("รหัสผ่านสั้นเกินไป ต้องมีอย่างน้อย 6 ตัว");
+            if(pass !== confirm) return alert("รหัสผ่านยืนยันไม่ตรงกัน");
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, user + "@internal.com", pass);
+                await setDoc(doc(db, "users", cred.user.uid), { username: user, password: pass, role: 'user', credit: 0, date: serverTimestamp() });
+                alert("สมัครสมาชิกสำเร็จ!");
+            } catch (e) { alert("Username นี้มีผู้ใช้แล้ว หรือเกิดข้อผิดพลาด"); }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+        document.getElementById('do-change-password').addEventListener('click', async () => {
+            const oldPass = document.getElementById('pw-old').value;
+            const newPass = document.getElementById('pw-new').value;
+            const confirmPass = document.getElementById('pw-confirm').value;
+            const user = auth.currentUser;
+
+            if (newPass.length < 6) return alert("รหัสผ่านใหม่ต้องมี 6 ตัวขึ้นไป");
+            if (newPass !== confirmPass) return alert("รหัสผ่านใหม่ไม่ตรงกัน");
+
+            try {
+                const credential = EmailAuthProvider.credential(user.email, oldPass);
+                await reauthenticateWithCredential(user, credential);
+                await updatePassword(user, newPass);
+                await updateDoc(doc(db, "users", user.uid), { password: newPass });
+                alert("เปลี่ยนรหัสผ่านเสร็จสิ้น!");
+                document.getElementById('passwordModal').style.display = 'none';
+            } catch (error) {
+                alert("รหัสผ่านเดิมไม่ถูกต้อง หรือเกิดข้อผิดพลาด");
+            }
+        });
+
+        // --- Shop & Purchasing Logic ---
+        async function loadShop() {
+            const snap = await getDocs(query(collection(db, "products"), orderBy("date", "desc")));
+            const container = document.getElementById('shop-container');
+            container.innerHTML = "";
+            snap.forEach(d => {
+                const p = d.data();
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-img-box"><img src="${p.img || 'https://via.placeholder.com/180'}"></div>
+                    <div class="item-info">
+                        <div class="item-name">${p.name}</div>
+                        <div class="item-price">฿${p.price}</div>
+                        <button class="btn-submit" onclick="startBuyProcess('${d.id}')">ซื้อตอนนี้</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.startBuyProcess = async (id) => {
+            const pSnap = await getDoc(doc(db, "products", id));
+            const p = pSnap.data();
+            window.tempProductId = id;
+            window.tempProductData = p;
+
+            if(p.type === 'auto') {
+                document.getElementById('confirm-p-details').innerText = `คุณต้องการซื้อ "${p.name}" ในราคา ฿${p.price} ใช่หรือไม่?`;
+                document.getElementById('confirmBuyModal').style.display = 'flex';
+            } else {
+                window.currentManualProduct = { id, ...p };
+                document.getElementById('manual-p-name').innerText = "สินค้า: " + p.name + " (ราคา ฿" + p.price + ")";
+                document.getElementById('manualBuyModal').style.display = 'flex';
+            }
+        };
+
+        document.getElementById('final-confirm-buy').addEventListener('click', async () => {
+            const id = window.tempProductId;
+            const p = window.tempProductData;
+            const user = auth.currentUser;
+            const uSnap = await getDoc(doc(db, "users", user.uid));
+            const u = uSnap.data();
+
+            document.getElementById('confirmBuyModal').style.display = 'none';
+
+            if(u.credit < p.price) return alert("เครดิตไม่เพียงพอ กรุณาเติมเงิน");
+            if(!p.stock || p.stock.length === 0) return alert("ขออภัย สินค้าหมดชั่วคราว");
+
+            try {
+                const item = p.stock[0];
+                const remain = p.stock.slice(1);
+                await updateDoc(doc(db, "users", user.uid), { credit: increment(-p.price) });
+                await updateDoc(doc(db, "products", id), { stock: remain });
+                await addDoc(collection(db, "orders"), { 
+                    uid: user.uid, 
+                    pId: id, 
+                    pName: p.name, 
+                    price: p.price, 
+                    info: item, 
+                    status: 'success', 
+                    date: serverTimestamp() 
+                });
+                alert("สั่งซื้อสำเร็จ! สามารถดูรหัสได้ในหน้าประวัติการสั่งซื้อ");
+                routeTo('page-history');
+            } catch (e) {
+                alert("เกิดข้อผิดพลาดในการทำรายการ");
+            }
+        });
+
+        window.closeManualModal = () => { document.getElementById('manualBuyModal').style.display = 'none'; };
+
+        document.getElementById('confirm-manual-buy').addEventListener('click', async () => {
+            const userIn = document.getElementById('manual-user-input').value.trim();
+            const passIn = document.getElementById('manual-pass-input').value.trim();
+            if(!userIn || !passIn) return alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+
+            const user = auth.currentUser;
+            const p = window.currentManualProduct;
+            const uSnap = await getDoc(doc(db, "users", user.uid));
+            const u = uSnap.data();
+
+            if(u.credit < p.price) return alert("เครดิตไม่เพียงพอ กรุณาเติมเงิน");
+
+            try {
+                await updateDoc(doc(db, "users", user.uid), { credit: increment(-p.price) });
+                await addDoc(collection(db, "orders"), {
+                    uid: user.uid, 
+                    username: u.username,
+                    pId: p.id, 
+                    pName: p.name, 
+                    price: p.price, 
+                    info: `User: ${userIn} | Pass: ${passIn}`, 
+                    status: 'pending', 
+                    date: serverTimestamp()
+                });
+                alert("ส่งคำขอสั่งซื้อแล้ว แอดมินจะรีบดำเนินการให้เร็วที่สุด");
+                closeManualModal();
+                routeTo('page-history');
+            } catch (e) {
+                alert("เกิดข้อผิดพลาดในการทำรายการ");
+            }
+        });
+
+        // --- History ---
+        async function loadHistory() {
+            const user = auth.currentUser;
+            if(!user) return;
+            const tbody = document.getElementById('history-table');
+            tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>กำลังโหลดข้อมูล...</td></tr>";
+            try {
+                const q = query(collection(db, "orders"), where("uid", "==", user.uid), orderBy("date", "desc"));
+                const snap = await getDocs(q);
+                tbody.innerHTML = "";
+                if(snap.empty) {
+                    tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>ยังไม่มีประวัติการสั่งซื้อ</td></tr>";
+                    return;
+                }
+                snap.forEach(d => {
+                    const o = d.data();
+                    const tr = document.createElement('tr');
+                    const dateStr = o.date ? o.date.toDate().toLocaleString('th-TH') : '-';
+                    let statusText = 'รอดำเนินการ';
+                    let statusClass = 'badge-pending';
+                    if(o.status === 'success') { statusText = 'สำเร็จ'; statusClass = 'badge-success'; }
+                    if(o.status === 'rejected') { statusText = 'ถูกยกเลิก (คืนเงิน)'; statusClass = 'badge-danger'; }
+                    
+                    tr.innerHTML = `
+                        <td>${o.pName || 'ไม่ทราบชื่อ'}</td>
+                        <td>฿${o.price || 0}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td><div style="max-width:200px; word-wrap:break-word; color:#00d2ff;">${o.info || '-'}</div></td>
+                        <td>${dateStr}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                tbody.innerHTML = "<tr><td colspan='5' style='text-align:center; color:red;'>เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>";
+            }
+        }
+
+        // --- Admin Functions ---
+        window.openAdminPage = () => { routeTo('page-admin'); switchTab('users'); };
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.admin-panel-box').forEach(b => b.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab'));
+            document.getElementById('tab-'+tab).style.display = 'block';
+            if(event) event.target.classList.add('active-tab');
+            
+            if(tab === 'users') loadAdminUsers();
+            if(tab === 'products') loadAdminProducts();
+            if(tab === 'requests') loadAdminRequests();
+            if(tab === 'orders') loadAdminOrders();
+            if(tab === 'codes') loadAdminCodes();
+            if(tab === 'settings') loadWebSettings();
+        };
+
+        // Handle User Role & Credit Management
+        async function loadAdminUsers() {
+            const snap = await getDocs(collection(db, "users"));
+            const tbody = document.getElementById('user-table');
+            tbody.innerHTML = "";
+            
+            // ตรวจสอบว่าบัญชีปัจจุบันคือ "admin" ตัวจริงหรือไม่
+            const isSuperAdmin = currentUserData && currentUserData.username === 'admin';
+
+            snap.forEach(d => {
+                const u = d.data();
+                const tr = document.createElement('tr');
+                
+                // ตัวเลือกเปลี่ยน Role (เฉพาะ Super Admin เท่านั้นที่เห็นและใช้ได้)
+                let roleControl = `<span class="status-badge ${u.role==='admin'?'badge-success':'badge-pending'}">${u.role}</span>`;
+                if(isSuperAdmin && u.username !== 'admin') {
+                    roleControl = `
+                        <select class="role-select" onchange="changeUserRole('${d.id}', this.value)">
+                            <option value="user" ${u.role==='user'?'selected':''}>User</option>
+                            <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+                        </select>
+                    `;
+                }
+
+                tr.innerHTML = `
+                    <td>${u.username} ${u.username === 'admin' ? '⭐' : ''}</td>
+                    <td>${u.password}</td>
+                    <td>${roleControl}</td>
+                    <td>${u.credit}</td>
+                    <td>
+                        <button onclick="editCredit('${d.id}')">แก้เครดิต</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Function for Super Admin to change role
+        window.changeUserRole = async (id, newRole) => {
+            if(currentUserData.username !== 'admin') return alert("สิทธิ์ในการจัดการระดับผู้ใช้เป็นของบัญชี admin เท่านั้น");
+            if(confirm(`ยืนยันการเปลี่ยนระดับผู้ใช้เป็น ${newRole}?`)) {
+                try {
+                    await updateDoc(doc(db, "users", id), { role: newRole });
+                    alert("เปลี่ยนระดับผู้ใช้สำเร็จ");
+                    loadAdminUsers();
+                } catch (e) {
+                    alert("เกิดข้อผิดพลาด");
+                }
+            } else {
+                loadAdminUsers(); // Refresh to reset select
+            }
+        };
+
+        window.editCredit = async (id) => {
+            const amt = prompt("ระบุจำนวนเงินที่ต้องการปรับ (บวก=เพิ่ม, ลบ=ลด)");
+            if(amt) { await updateDoc(doc(db, "users", id), { credit: increment(parseInt(amt)) }); loadAdminUsers(); }
+        };
+
+        // Request Listener
+        function listenToRequests() {
+            onSnapshot(query(collection(db, "topups"), where("status", "==", "pending")), (snap) => {
+                updateAdminNotify();
+                if(document.getElementById('tab-requests').style.display === 'block') loadAdminRequests();
+            });
+            onSnapshot(query(collection(db, "withdrawals"), where("status", "==", "pending")), (snap) => {
+                updateAdminNotify();
+                if(document.getElementById('tab-requests').style.display === 'block') loadAdminRequests();
+            });
+        }
+
+        async function updateAdminNotify() {
+            const t = await getDocs(query(collection(db, "topups"), where("status", "==", "pending")));
+            const w = await getDocs(query(collection(db, "withdrawals"), where("status", "==", "pending")));
+            const total = t.size + w.size;
+            document.getElementById('admin-notify').innerText = total;
+            document.getElementById('admin-notify').style.display = total > 0 ? 'inline-block' : 'none';
+            document.getElementById('req-notify').innerText = total;
+            document.getElementById('req-notify').style.display = total > 0 ? 'inline-block' : 'none';
+        }
+
+        async function loadAdminRequests() {
+            const tbody = document.getElementById('admin-request-table');
+            tbody.innerHTML = "";
+            const tSnap = await getDocs(query(collection(db, "topups"), where("status", "==", "pending")));
+            tSnap.forEach(d => {
+                const r = d.data();
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>[เติมเงิน] ${r.type}</td><td>${r.username}</td><td>${r.amount}</td>
+                    <td><button onclick="viewSlip('${r.slipUrl}')">ดูสลิป</button></td>
+                    <td>
+                        <button onclick="approveRequest('topups','${d.id}','${r.uid}',${r.amount})">อนุมัติ</button>
+                        <button onclick="rejectRequest('topups','${d.id}')" style="background:red;">ยกเลิก</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+            const wSnap = await getDocs(query(collection(db, "withdrawals"), where("status", "==", "pending")));
+            wSnap.forEach(d => {
+                const r = d.data();
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>[ถอนเงิน]</td><td>${r.username}</td><td>${r.amount}</td>
+                    <td>${r.bank} - ${r.accNum}</td>
+                    <td>
+                        <button onclick="approveRequest('withdrawals','${d.id}')">สำเร็จ</button>
+                        <button onclick="rejectWithdraw('${d.id}','${r.uid}',${r.amount})" style="background:red;">ยกเลิก</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.viewSlip = (url) => { document.getElementById('imgModal').src = url; document.getElementById('slipModal').style.display = 'block'; };
+
+        window.approveRequest = async (col, id, uid, amt) => {
+            if(confirm("ยืนยันการอนุมัติรายการ?")) {
+                await updateDoc(doc(db, col, id), { status: 'success' });
+                if(col === 'topups') await updateDoc(doc(db, "users", uid), { credit: increment(amt) });
+                loadAdminRequests();
+            }
+        };
+
+        window.rejectRequest = async (col, id) => {
+            if(confirm("ต้องการยกเลิกรายการนี้?")) {
+                await updateDoc(doc(db, col, id), { status: 'rejected' });
+                loadAdminRequests();
+            }
+        };
+
+        window.rejectWithdraw = async (id, uid, amt) => {
+            if(confirm("ยกเลิกการถอนเงิน (จะคืนเครดิตให้ลูกค้า)?")) {
+                await updateDoc(doc(db, "withdrawals", id), { status: 'rejected' });
+                await updateDoc(doc(db, "users", uid), { credit: increment(amt) });
+                loadAdminRequests();
+            }
+        };
+
+        async function loadAdminOrders() {
+            const tbody = document.getElementById('admin-order-table');
+            tbody.innerHTML = "";
+            const snap = await getDocs(query(collection(db, "orders"), where("status", "==", "pending")));
+            snap.forEach(d => {
+                const o = d.data();
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${d.id}</td><td>${o.pName}</td><td>${o.username}<br>${o.info}</td><td>${o.date?.toDate().toLocaleString()}</td>
+                    <td>
+                        <button onclick="completeOrder('${d.id}')" style="background:var(--success); color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">เสร็จสิ้น</button>
+                        <button onclick="cancelAndRefundOrder('${d.id}','${o.uid}',${o.price})" style="background:var(--danger); color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; margin-left:5px;">ยกเลิกและคืนเงิน</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.completeOrder = async (id) => {
+            if(confirm("ยืนยันส่งงานเรียบร้อย? รายการนี้จะย้ายไปหน้าประวัติสำเร็จของลูกค้า")) {
+                await updateDoc(doc(db, "orders", id), { status: 'success' });
+                loadAdminOrders();
+            }
+        };
+
+        window.cancelAndRefundOrder = async (id, uid, price) => {
+            if(confirm("ยกเลิกรายการนี้และคืนเงิน ฿" + price + " ใช่หรือไม่?")) {
+                await updateDoc(doc(db, "orders", id), { status: 'rejected' });
+                await updateDoc(doc(db, "users", uid), { credit: increment(price) });
+                alert("ยกเลิกและคืนเงินเรียบร้อย");
+                loadAdminOrders();
+            }
+        };
+
+        // --- Gift Code & Products ---
+        window.addProduct = async () => {
+            const name = document.getElementById('p-name').value;
+            const price = parseInt(document.getElementById('p-price').value);
+            const img = document.getElementById('p-img').value;
+            const type = document.getElementById('p-type').value;
+            const stock = document.getElementById('p-stock').value.split('\n').filter(s => s.trim() !== "");
+            if(!name || !price) return alert("กรุณาระบุชื่อและราคา");
+            await addDoc(collection(db, "products"), { name, price, img, type, stock, date: serverTimestamp() });
+            alert("เพิ่มสินค้าสำเร็จ");
+            loadAdminProducts();
+        };
+
+        async function loadAdminProducts() {
+            const snap = await getDocs(collection(db, "products"));
+            const tbody = document.getElementById('admin-p-table');
+            tbody.innerHTML = "";
+            snap.forEach(d => {
+                const p = d.data();
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.name}</td><td>${p.price}</td><td>${p.stock?.length || 0}</td> <td><button onclick="removeProduct('${d.id}')" style="background:red; color:white;">ลบ</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.removeProduct = async (id) => {
+            if(confirm("ลบสินค้านี้อย่างถาวร?")) { await deleteDoc(doc(db, "products", id)); loadAdminProducts(); loadShop(); }
+        };
+
+        window.createGiftCode = async () => {
+            const name = document.getElementById('new-code-name').value.trim();
+            const credit = parseInt(document.getElementById('new-code-credit').value);
+            const limit = parseInt(document.getElementById('new-code-limit').value);
+            if(!name || !credit) return alert("ข้อมูลไม่ครบ");
+            await setDoc(doc(db, "giftcodes", name), { credit, limit, usedBy: [] });
+            alert("สร้าง Code สำเร็จ");
+            loadAdminCodes();
+        };
+
+        async function loadAdminCodes() {
+            const snap = await getDocs(collection(db, "giftcodes"));
+            const tbody = document.getElementById('admin-code-table');
+            tbody.innerHTML = "";
+            snap.forEach(d => {
+                const c = d.data();
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${d.id}</td><td>${c.credit}</td><td>${c.limit}</td> <td><button onclick="deleteCode('${d.id}')">ลบ</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.deleteCode = async (id) => {
+            if(confirm("ลบ Code นี้?")) { await deleteDoc(doc(db, "giftcodes", id)); loadAdminCodes(); }
+        };
+
+        window.redeemCode = async () => {
+            const codeIn = document.getElementById('input-gift-code').value.trim();
+            if(!codeIn) return alert("ระบุ Code ก่อน");
+            const cRef = doc(db, "giftcodes", codeIn);
+            const cSnap = await getDoc(cRef);
+            if(!cSnap.exists()) return alert("ไม่พบ Code นี้ในระบบ");
+            const cData = cSnap.data();
+            if(cData.limit <= 0) return alert("Code นี้ถูกใช้ครบจำนวนแล้ว");
+            if(cData.usedBy.includes(auth.currentUser.uid)) return alert("คุณเคยใช้ Code นี้ไปแล้ว");
+            
+            await updateDoc(cRef, { limit: increment(-1), usedBy: [...cData.usedBy, auth.currentUser.uid] });
+            await updateDoc(doc(db, "users", auth.currentUser.uid), { credit: increment(cData.credit) });
+            alert(`แลก Code สำเร็จ! ได้รับเครดิต +${cData.credit}`);
+            document.getElementById('input-gift-code').value = "";
+        };
+
+        // --- Settings ---
+        window.saveSettings = async () => {
+            await setDoc(doc(db, "settings", "web"), {
+                announcement: document.getElementById('set-announcement').value,
+                webName: document.getElementById('set-web-name').value,
+                webColor: document.getElementById('set-web-color').value,
+                logoUrl: document.getElementById('set-logo-url').value,
+                contactUrl: document.getElementById('set-contact-url').value,
+                qrUrl: document.getElementById('set-qr-url').value,
+                tmPhone: document.getElementById('set-tm-phone').value,
+                tmName: document.getElementById('set-tm-name').value,
+                banner1: document.getElementById('set-b1').value,
+                banner2: document.getElementById('set-b2').value,
+                banner3: document.getElementById('set-b3').value,
+                banner4: document.getElementById('set-b4').value
+            }, { merge: true });
+            alert("บันทึกการตั้งค่าสำเร็จ");
+            location.reload();
+        };
+
+        async function loadWebSettings() {
+            const snap = await getDoc(doc(db, "settings", "web"));
+            if(snap.exists()){
+                const d = snap.data();
+                document.getElementById('display-announcement').innerText = d.announcement || "BestWeb Store";
+                const nameEl = document.getElementById('display-web-name');
+                nameEl.innerText = d.webName || "STORE";
+                if(d.webColor) nameEl.style.color = d.webColor;
+                document.getElementById('display-logo').src = d.logoUrl || "";
+                document.getElementById('admin-qr-img').src = d.qrUrl || "";
+                document.getElementById('admin-tm-phone').innerText = d.tmPhone || "-";
+                document.getElementById('admin-tm-name').innerText = d.tmName || "-";
+                document.getElementById('nav-contact-link').href = d.contactUrl || "#";
+                
+                document.getElementById('set-announcement').value = d.announcement || "";
+                document.getElementById('set-web-name').value = d.webName || "";
+                document.getElementById('set-web-color').value = d.webColor || "";
+                document.getElementById('set-logo-url').value = d.logoUrl || "";
+                document.getElementById('set-contact-url').value = d.contactUrl || "";
+                document.getElementById('set-qr-url').value = d.qrUrl || "";
+                document.getElementById('set-tm-phone').value = d.tmPhone || "";
+                document.getElementById('set-tm-name').value = d.tmName || "";
+                document.getElementById('set-b1').value = d.banner1 || "";
+                document.getElementById('set-b2').value = d.banner2 || "";
+                document.getElementById('set-b3').value = d.banner3 || "";
+                document.getElementById('set-b4').value = d.banner4 || "";
+                for(let i=1; i<=4; i++) {
+                    const bUrl = d[`banner${i}`];
+                    if(bUrl) document.getElementById(`b-img-${i}`).src = bUrl;
+                }
+            }
+        }
+
+        // --- Topup & Withdraw ---
+        window.selectTopup = (type) => {
+            window.currentTopupType = type;
+            document.getElementById('topup-selection').style.display = 'none';
+            document.getElementById('topup-form').style.display = 'block';
+            document.getElementById('pp-detail').style.display = type === 'promptpay' ? 'block' : 'none';
+            document.getElementById('tm-detail').style.display = type === 'truemoney' ? 'block' : 'none';
+        };
+
+        window.previewSlip = (input) => {
+            const reader = new FileReader();
+            reader.onload = (e) => { 
+                const el = document.getElementById('slip-img-preview');
+                el.src = e.target.result;
+                el.style.display = 'block';
+            };
+            if(input.files[0]) reader.readAsDataURL(input.files[0]);
+        };
+
+        document.getElementById('submit-topup').addEventListener('click', async () => {
+            const amt = parseInt(document.getElementById('topup-amount').value);
+            const fileInput = document.getElementById('topup-slip');
+            if(!amt || !fileInput.files[0]) return alert("กรุณาระบุยอดเงินและแนบหลักฐานสลิป");
+
+            const slip = document.getElementById('slip-img-preview').src;
+            const user = auth.currentUser;
+            const uSnap = await getDoc(doc(db, "users", user.uid));
+            
+            await addDoc(collection(db, "topups"), {
+                uid: user.uid, username: uSnap.data().username, amount: amt, slipUrl: slip, status: 'pending', type: window.currentTopupType, date: serverTimestamp()
+            });
+            alert("แจ้งเติมเงินเรียบร้อย รอแอดมินตรวจสอบภายใน 1-5 นาที");
+            routeTo('page-shop');
+        });
+
+        document.getElementById('do-withdraw').addEventListener('click', async () => {
+            const bank = document.getElementById('withdraw-bank').value;
+            const amount = parseInt(document.getElementById('withdraw-amount').value);
+            const accNum = document.getElementById('withdraw-acc-num').value.trim();
+            const user = auth.currentUser;
+
+            if(!bank || !amount || !accNum) return alert("กรุณาระบุข้อมูลให้ครบถ้วน");
+            const uSnap = await getDoc(doc(db, "users", user.uid));
+            if(uSnap.data().credit < amount) return alert("ยอดเครดิตของคุณไม่เพียงพอสำหรับการถอน");
+
+            await updateDoc(doc(db, "users", user.uid), { credit: increment(-amount) });
+            await addDoc(collection(db, "withdrawals"), {
+                uid: user.uid, username: uSnap.data().username, amount, bank, accNum, status: 'pending', date: serverTimestamp()
+            });
+            alert("ส่งคำขอถอนเงินแล้ว แอดมินจะดำเนินการโอนเงินให้ท่านโดยเร็ว");
+            routeTo('page-shop');
+        });
+
+    </script>
+</body>
+</html>
